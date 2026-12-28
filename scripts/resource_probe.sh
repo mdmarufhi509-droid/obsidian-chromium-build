@@ -30,24 +30,38 @@ df -i / || true
 lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINTS 2>/dev/null | head -40 || true
 swapon --show --bytes 2>/dev/null || true
 
-# --- Download speed (Cloudflare speed endpoint, 100 MB, capped at 120 s). ---
+# --- Download speed: 100 MB ranged/full GET, capped at 120 s per endpoint. ---
 NET_JSON=$(python3 - <<'PY'
-import json, subprocess, shlex
-url = "https://speed.cloudflare.com/__down?bytes=100000000"
-cmd = ["curl", "-L", "-sS", "--max-time", "120", "-o", "/dev/null",
-       "-w", '{"http_code":%{http_code},"size_download":%{size_download},"time_total":%{time_total},"time_namelookup":%{time_namelookup},"time_connect":%{time_connect},"time_starttransfer":%{time_starttransfer},"speed_download":%{speed_download}}',
-       url]
-try:
-    p = subprocess.run(cmd, capture_output=True, text=True, timeout=130)
-    out = p.stdout.strip()
-    d = json.loads(out) if out else {}
-    d["exit_code"] = p.returncode
-    d["stderr"] = p.stderr.strip()[-500:]
-    d["url"] = url
-    d["megabytes_per_second"] = round(d.get("speed_download", 0) / 1_000_000, 3)
-except Exception as e:
-    d = {"error": str(e), "url": url}
-print(json.dumps(d))
+import json, subprocess
+endpoints = [
+    ("google-android-ndk-r28-range", "https://dl.google.com/android/repository/android-ndk-r28-linux.zip", ["-r", "0-104857599"]),
+    ("ovh-100mb", "https://proof.ovh.net/files/100Mb.dat", []),
+]
+results = []
+chosen = None
+for name, url, extra in endpoints:
+    cmd = ["curl", "-L", "-sS", "--max-time", "120", "-o", "/dev/null", *extra,
+           "-w", '{"http_code":%{http_code},"size_download":%{size_download},"time_total":%{time_total},"time_namelookup":%{time_namelookup},"time_connect":%{time_connect},"time_starttransfer":%{time_starttransfer},"speed_download":%{speed_download}}',
+           url]
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=130)
+        out = p.stdout.strip()
+        d = json.loads(out) if out else {}
+        d["exit_code"] = p.returncode
+        d["stderr"] = p.stderr.strip()[-500:]
+        d["url"] = url
+        d["name"] = name
+        d["megabytes_per_second"] = round(d.get("speed_download", 0) / 1_000_000, 3)
+        d["gigabits_per_second"] = round(d.get("speed_download", 0) * 8 / 1e9, 3)
+        results.append(d)
+        if p.returncode == 0 and d.get("http_code") in (200, 206) and d.get("size_download", 0) >= 50_000_000:
+            chosen = d
+            break
+    except Exception as e:
+        results.append({"name": name, "url": url, "error": str(e)})
+out = {"chosen": chosen, "attempts": results,
+       "note": "Byte download speed measured inside the GitHub-hosted runner via curl; endpoints are external test files and may vary over time."}
+print(json.dumps(out))
 PY
 )
 echo "--- Network ---"
@@ -107,7 +121,8 @@ CLEAN_CANDIDATES=(
   /opt/microsoft/msedge
 )
 echo "--- Disk cleanup ---"
-BEFORE_AVAIL=$(df -B1 --output=avail / | tail -1 | tr -d ' ')
+BEFORE_DF_ROOT=$(df -B1 --output=size,used,avail,pcent / | tail -1 | xargs)
+BEFORE_AVAIL=$(echo "$BEFORE_DF_ROOT" | awk '{print $3}')
 declare -A REMOVED
 for d in "${CLEAN_CANDIDATES[@]}"; do
   if [ -e "$d" ]; then
@@ -120,7 +135,8 @@ done
 sudo apt-get clean >/dev/null 2>&1 || true
 sudo rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* 2>/dev/null || true
 sync
-AFTER_AVAIL=$(df -B1 --output=avail / | tail -1 | tr -d ' ')
+AFTER_DF_ROOT=$(df -B1 --output=size,used,avail,pcent / | tail -1 | xargs)
+AFTER_AVAIL=$(echo "$AFTER_DF_ROOT" | awk '{print $3}')
 echo "root available before=$BEFORE_AVAIL after=$AFTER_AVAIL freed=$((AFTER_AVAIL - BEFORE_AVAIL))"
 df -B1 / || true
 df -hT / || true
@@ -130,7 +146,7 @@ END_UTC=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 TOTAL_ELAPSED=$((END_TS - START_TS))
 
 # Assemble JSON with Python so escaping is exact.
-export OUT_JSON START_UTC END_UTC TOTAL_ELAPSED NET_JSON GXX_VERSION BENCH_FILES BENCH_OBJECTS BENCH_ELAPSED BENCH_ERR BEFORE_AVAIL AFTER_AVAIL BENCH_JOBS
+export OUT_JSON START_UTC END_UTC TOTAL_ELAPSED NET_JSON GXX_VERSION BENCH_FILES BENCH_OBJECTS BENCH_ELAPSED BENCH_ERR BEFORE_AVAIL AFTER_AVAIL BENCH_JOBS BEFORE_DF_ROOT AFTER_DF_ROOT
 export BENCH_JOBS="${BENCH_JOBS:-$(nproc)}"
 python3 - <<'PY'
 import json, os, re, subprocess, glob, shutil
@@ -215,12 +231,20 @@ result = {
         'swap_free': mi.get('SwapFree'),
         'cgroup': cgroup,
     },
-    'disk_before_cleanup_root': df('/'),
+    'disk_before_cleanup_root': {
+        'size_bytes': int(os.environ['BEFORE_DF_ROOT'].split()[0]),
+        'used_bytes': int(os.environ['BEFORE_DF_ROOT'].split()[1]),
+        'available_bytes': int(os.environ['BEFORE_AVAIL']),
+        'use_percent': os.environ['BEFORE_DF_ROOT'].split()[3],
+    },
     'disk_after_cleanup_root': {
         'before_available_bytes': int(os.environ['BEFORE_AVAIL']),
         'after_available_bytes': int(os.environ['AFTER_AVAIL']),
         'freed_bytes': int(os.environ['AFTER_AVAIL']) - int(os.environ['BEFORE_AVAIL']),
-        **df('/'),
+        'size_bytes': int(os.environ['AFTER_DF_ROOT'].split()[0]),
+        'used_bytes': int(os.environ['AFTER_DF_ROOT'].split()[1]),
+        'available_bytes': int(os.environ['AFTER_AVAIL']),
+        'use_percent': os.environ['AFTER_DF_ROOT'].split()[3],
     },
     'cleanup': {
         'candidates_removed': removed,
