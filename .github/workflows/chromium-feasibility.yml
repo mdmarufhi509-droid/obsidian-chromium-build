@@ -1,0 +1,68 @@
+name: Chromium feasibility
+
+on:
+  workflow_dispatch:
+    inputs:
+      chromium_version:
+        description: Pinned Chromium tag to test
+        required: false
+        default: 160.0.8195.60
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chromium-feasibility-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  feasibility:
+    name: Checkout + GN gen + compile base (arm64, bounded)
+    # Free public-repository GitHub-hosted runner. 6-hour maximum job duration.
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Maximize build space (swap + build volume)
+        uses: easimon/maximize-build-space@v10
+        with:
+          root-reserve-mb: '16384'
+          temp-reserve-mb: '2048'
+          swap-size-mb: '6144'
+          remove-dotnet: 'true'
+          remove-android: 'true'
+          remove-haskell: 'true'
+          remove-codeql: 'true'
+          remove-docker-images: 'true'
+          build-mount-path: '${{ github.workspace }}/chromium'
+
+      - name: Reclaim root filesystem space
+        shell: bash
+        run: |
+          before=$(df -BM --output=avail / | tail -1 | tr -d ' ')
+          for d in /opt/hostedtoolcache /usr/local/share/powershell /usr/share/swift; do
+            [ -e "$d" ] && sudo rm -rf "$d"
+          done
+          sudo apt-get clean || true
+          after=$(df -BM --output=avail / | tail -1 | tr -d ' ')
+          echo "root avail MB: ${before} -> ${after}"
+          df -hT
+          free -h
+          swapon --show || true
+
+      - name: Run bounded Chromium feasibility experiment
+        shell: bash
+        env:
+          CHROMIUM_VERSION: ${{ inputs.chromium_version }}
+        run: bash scripts/chromium_feasibility.sh
+
+      - name: Upload experiment results and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromium-feasibility-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results/
+          if-no-files-found: warn
+          retention-days: 30

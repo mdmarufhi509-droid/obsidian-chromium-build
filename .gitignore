@@ -1,0 +1,25 @@
+# Build outputs and checkouts
+/chromium/
+/depot_tools/
+/out/
+*.apk
+*.aab
+*.so
+*.o
+*.obj
+
+# Local credentials and secrets
+.env
+.env.*
+*.pem
+*.p12
+*.jks
+*.keystore
+/tmp/
+/secrets/
+
+# Tooling
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
