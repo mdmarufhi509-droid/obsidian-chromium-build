@@ -201,16 +201,26 @@ trap finalize EXIT
 snapshot baseline_after_maximize
 
 # --- Toolchain and source acquisition -------------------------------------
+# depot_tools lives on the large build mount. It needs a one-time
+# ensure_bootstrap step so its python3/cipd payload exists before gn/autoninja
+# are called (otherwise gn fails with "python3_bin_reldir.txt not found").
 cd "$ROOT" || exit 1
-if ! run_phase clone_depot_tools git clone --depth 1 https://chromium.googlesource.com/chromium/tools/depot_tools.git "$ROOT/depot_tools"; then
+DEPOT_TOOLS_DIR="$BUILD_ROOT/depot_tools"
+if ! run_phase clone_depot_tools git clone --depth 1 https://chromium.googlesource.com/chromium/tools/depot_tools.git "$DEPOT_TOOLS_DIR"; then
   echo "FATAL: depot_tools clone failed"
   exit 1
 fi
-export PATH="$ROOT/depot_tools:$PATH"
+export PATH="$DEPOT_TOOLS_DIR:$PATH"
 export DEPOT_TOOLS_UPDATE=0
 export DEPOT_TOOLS_WIN_TOOLCHAIN=0
+if ! run_phase bootstrap_depot_tools timeout 900 "$DEPOT_TOOLS_DIR/ensure_bootstrap"; then
+  echo "FATAL: depot_tools ensure_bootstrap failed"
+  exit 1
+fi
 command -v gclient
 gclient --version 2>&1 | head -1 || true
+command -v gn
+gn --version 2>&1 | head -1 || true
 
 cd "$BUILD_ROOT" || exit 1
 if ! run_phase checkout_chromium bash -c '
