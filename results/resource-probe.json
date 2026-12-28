@@ -1,0 +1,119 @@
+{
+  "cleanup": {
+    "apt_clean": true,
+    "candidates_removed": {
+      "/opt/ghc": "removed",
+      "/opt/hostedtoolcache": "removed",
+      "/opt/hostedtoolcache/CodeQL": "removed",
+      "/opt/microsoft/msedge": "removed",
+      "/usr/local/.ghcup": "removed",
+      "/usr/local/lib/android": "removed",
+      "/usr/local/share/powershell": "removed",
+      "/usr/share/dotnet": "removed",
+      "/usr/share/swift": "removed"
+    },
+    "note": "Sizes removed are printed in the workflow log; candidates are standard preinstalled SDK/toolchain caches on GitHub-hosted Ubuntu images."
+  },
+  "collected_at_utc": "2026-12-28T19:24:28Z",
+  "cpu": {
+    "architecture": "x86_64",
+    "bogomips": "4890.86",
+    "cores_per_socket": "2",
+    "cpus": "4",
+    "hypervisor": "Microsoft",
+    "model": "AMD EPYC 7763 64-Core Processor",
+    "sockets": "1",
+    "threads_per_core": "2"
+  },
+  "disk_after_cleanup_root": {
+    "after_available_bytes": 127305904128,
+    "available_bytes": 127305904128,
+    "before_available_bytes": 92198326272,
+    "freed_bytes": 35107577856,
+    "size_bytes": 154993672192,
+    "use_percent": "18%",
+    "used_bytes": 27670990848
+  },
+  "disk_before_cleanup_root": {
+    "available_bytes": 92198326272,
+    "size_bytes": 154993672192,
+    "use_percent": "41%",
+    "used_bytes": 62778568704
+  },
+  "download_speed": {
+    "attempts": [
+      {
+        "exit_code": 0,
+        "gigabits_per_second": 2.278,
+        "http_code": 206,
+        "megabytes_per_second": 284.768,
+        "name": "google-android-ndk-r28-range",
+        "size_download": 104857600,
+        "speed_download": 284768114,
+        "stderr": "",
+        "time_connect": 0.007255,
+        "time_namelookup": 0.004363,
+        "time_starttransfer": 0.035358,
+        "time_total": 0.368221,
+        "url": "https://dl.google.com/android/repository/android-ndk-r28-linux.zip"
+      }
+    ],
+    "chosen": {
+      "exit_code": 0,
+      "gigabits_per_second": 2.278,
+      "http_code": 206,
+      "megabytes_per_second": 284.768,
+      "name": "google-android-ndk-r28-range",
+      "size_download": 104857600,
+      "speed_download": 284768114,
+      "stderr": "",
+      "time_connect": 0.007255,
+      "time_namelookup": 0.004363,
+      "time_starttransfer": 0.035358,
+      "time_total": 0.368221,
+      "url": "https://dl.google.com/android/repository/android-ndk-r28-linux.zip"
+    },
+    "note": "Byte download speed measured inside the GitHub-hosted runner via curl; endpoints are external test files and may vary over time."
+  },
+  "finished_at_utc": "2026-12-28T19:25:47Z",
+  "kind": "github-hosted-resource-probe",
+  "memory_bytes": {
+    "cgroup": {
+      "/sys/fs/cgroup/cpu.stat": "usage_usec 91151000\nuser_usec 29662000\nsystem_usec 61489000\nnice_usec 64000\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0"
+    },
+    "mem_available": 15232774144,
+    "mem_free": 13263200256,
+    "mem_total": 16759398400,
+    "swap_free": 3221221376,
+    "swap_total": 3221221376
+  },
+  "runner": {
+    "arch": "X64",
+    "image_os": "ubuntu26",
+    "image_version": "20261214.36.1",
+    "name": "GitHub Actions 1000000001",
+    "os": "Linux",
+    "os_release": "Ubuntu 26.04.1 LTS",
+    "run_attempt": "1",
+    "run_id": "52368061482",
+    "sha": "b217623674ecfec82601a2ee22de548635df3ff5",
+    "uname": "Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux",
+    "workflow_ref": "mdmarufhi509-droid/obsidian-chromium-build/.github/workflows/resource-probe.yml@refs/heads/main"
+  },
+  "schema": 1,
+  "synthetic_compile_benchmark": {
+    "compiler": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "elapsed_seconds": 4,
+    "exit_code": 0,
+    "flags": [
+      "-O2",
+      "-std=c++17",
+      "-c"
+    ],
+    "note": "Synthetic host CPU/compiler benchmark, not a Chromium build.",
+    "objects_built": 64,
+    "parallelism": 4,
+    "translation_units": 64
+  },
+  "total_probe_seconds": 79
+}

@@ -24,6 +24,16 @@ Both workflows are manual (`workflow_dispatch`) and use only free
 GitHub-hosted runners for public repositories. No paid services, larger
 runners, cloud VMs or chargeable storage are used.
 
+## Measured results
+
+| Run | Outcome | Raw data |
+|---|---|---|
+| [Resource probe #52368061482](https://github.com/mdmarufhi509-droid/obsidian-chromium-build/actions/runs/52368061482) | **Success** — 4 vCPU (AMD EPYC 7763), 15.61 GiB RAM, 144.35 GiB root disk, 32.70 GiB reclaimed by safe cleanup, 284.77 MB/s ranged download, 4 s synthetic 64-TU compile | [`results/resource-probe.json`](results/resource-probe.json) |
+| [Chromium feasibility #52370648314](https://github.com/mdmarufhi509-droid/obsidian-chromium-build/actions/runs/52370648314) | **Success** — checkout of Chromium `160.0.8195.60` (`c63758ea…`), Android arm64 `gn gen` (72,203 targets in 10.9 s), and `autoninja -j 2 base` finished in 630 s (exit 0, 3,225 Ninja steps, 2,808 `.o` files, 0 errors), 52.42 GiB free on the build mount. **No APK/full build was attempted.** | [`results/feasibility-52370648314/`](results/feasibility-52370648314/) |
+| [Chromium feasibility first attempt #52368066595](https://github.com/mdmarufhi509-droid/obsidian-chromium-build/actions/runs/52368066595) | Failed in `gn gen` because `depot_tools` was not bootstrapped; fixed in commit `ffc3fe8`. Retained for transparency. | [`results/feasibility-run1-52368066595.json`](results/feasibility-run1-52368066595.json) |
+
+The full five-project comparison, architecture recommendation, extension compatibility matrix, licensing analysis, Chromium update plan and roadmap are in [`REPORT.md`](REPORT.md).
+
 ## Important scope note
 
 The Chromium feasibility experiment checks out a pinned upstream release,

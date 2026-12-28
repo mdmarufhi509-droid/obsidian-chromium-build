@@ -1,0 +1,360 @@
+{
+  "chromium_commit": "c63758ea9983d2ff472db32bdb71892d3cae06c5",
+  "chromium_version": "160.0.8195.60",
+  "compile_exit_code": 0,
+  "compile_target": "base",
+  "compiled_object_files_in_out": 2808,
+  "finished_at_utc": "2026-12-28T20:06:03Z",
+  "gn_args": {
+    "ffmpeg_branding": "Chromium",
+    "is_component_build": false,
+    "is_debug": false,
+    "is_official_build": false,
+    "proprietary_codecs": false,
+    "symbol_level": 0,
+    "target_cpu": "arm64",
+    "target_os": "android",
+    "use_siso": false
+  },
+  "kind": "chromium-android-arm64-feasibility",
+  "note": "Partial experiment only: checkout, GN gen and compile of //base:base. No chrome_public_apk/full production build was started.",
+  "phases": [
+    {
+      "command": "git clone --depth 1 https://chromium.googlesource.com/chromium/tools/depot_tools.git /home/runner/work/obsidian-chromium-build/obsidian-chromium-build/chromium/depot_tools",
+      "exit_code": 0,
+      "name": "clone_depot_tools",
+      "seconds": 1
+    },
+    {
+      "command": "timeout 900 /home/runner/work/obsidian-chromium-build/obsidian-chromium-build/chromium/depot_tools/ensure_bootstrap",
+      "exit_code": 0,
+      "name": "bootstrap_depot_tools",
+      "seconds": 10
+    },
+    {
+      "command": "bash -c ",
+      "exit_code": 0,
+      "name": "checkout_chromium",
+      "seconds": 196
+    },
+    {
+      "command": "gclient sync -D --no-history --nohooks",
+      "exit_code": 0,
+      "name": "gclient_sync",
+      "seconds": 474
+    },
+    {
+      "command": "bash -c DEBIAN_FRONTEND=noninteractive timeout 1500 ./build/install-build-deps.sh --no-prompt --unsupported",
+      "exit_code": 0,
+      "name": "install_build_deps",
+      "seconds": 58
+    },
+    {
+      "command": "timeout 1800 gclient runhooks",
+      "exit_code": 0,
+      "name": "gclient_runhooks",
+      "seconds": 25
+    },
+    {
+      "command": "gn gen /home/runner/work/obsidian-chromium-build/obsidian-chromium-build/chromium/src/out/Feasibility",
+      "exit_code": 0,
+      "name": "gn_gen",
+      "seconds": 12
+    },
+    {
+      "command": "timeout 2700 autoninja -C /home/runner/work/obsidian-chromium-build/obsidian-chromium-build/chromium/src/out/Feasibility -j 2 base",
+      "exit_code": 0,
+      "name": "compile_base_attempt1",
+      "seconds": 630
+    }
+  ],
+  "runner": {
+    "arch": "X64",
+    "image_os": "ubuntu26",
+    "image_version": "20261214.36.1",
+    "name": "GitHub Actions 1000000003",
+    "os": "Linux",
+    "run_attempt": "1",
+    "run_id": "52370648314",
+    "sha": "ffc3fe86121b9d8515fdfc99abd690bbc7b1c0b4"
+  },
+  "schema": 1,
+  "snapshots": [
+    {
+      "at_utc": "2026-12-28T19:41:29Z",
+      "disk_build_mount": {
+        "available_bytes": 105449910272,
+        "size_bytes": 105468821504,
+        "use_percent": "1%",
+        "used_bytes": 2134016
+      },
+      "disk_root": {
+        "available_bytes": 11926810624,
+        "size_bytes": 154993672192,
+        "use_percent": "93%",
+        "used_bytes": 143050084352
+      },
+      "disk_workspace": {
+        "available_bytes": 11926810624,
+        "size_bytes": 154993672192,
+        "use_percent": "93%",
+        "used_bytes": 143050084352
+      },
+      "du_bytes": {
+        "chromium_root": 32768,
+        "chromium_src": 12288,
+        "out": 4096
+      },
+      "epoch": 1798486889,
+      "label": "baseline_after_maximize",
+      "loadavg": "1.28 0.54 0.22 1/268 2709",
+      "memory_bytes": {
+        "Buffers": 654557184,
+        "Cached": 1643425792,
+        "MemAvailable": 15416025088,
+        "MemFree": 13395390464,
+        "MemTotal": 16758362112,
+        "SwapFree": 6442446848,
+        "SwapTotal": 6442446848
+      }
+    },
+    {
+      "at_utc": "2026-12-28T19:45:04Z",
+      "disk_build_mount": {
+        "available_bytes": 96732844032,
+        "size_bytes": 105468821504,
+        "use_percent": "9%",
+        "used_bytes": 8719200256
+      },
+      "disk_root": {
+        "available_bytes": 12245610496,
+        "size_bytes": 154993672192,
+        "use_percent": "93%",
+        "used_bytes": 142731284480
+      },
+      "disk_workspace": {
+        "available_bytes": 12245610496,
+        "size_bytes": 154993672192,
+        "use_percent": "93%",
+        "used_bytes": 142731284480
+      },
+      "du_bytes": {
+        "chromium_root": 8717099008,
+        "chromium_src": 7629942784,
+        "out": 4096
+      },
+      "epoch": 1798487104,
+      "label": "after_checkout_tag",
+      "loadavg": "2.32 1.09 0.48 2/262 3404",
+      "memory_bytes": {
+        "Buffers": 986722304,
+        "Cached": 13310418944,
+        "MemAvailable": 15559405568,
+        "MemFree": 341278720,
+        "MemTotal": 16758362112,
+        "SwapFree": 6442377216,
+        "SwapTotal": 6442446848
+      }
+    },
+    {
+      "at_utc": "2026-12-28T19:53:17Z",
+      "disk_build_mount": {
+        "available_bytes": 58696413184,
+        "size_bytes": 105468821504,
+        "use_percent": "45%",
+        "used_bytes": 46755631104
+      },
+      "disk_root": {
+        "available_bytes": 12715466752,
+        "size_bytes": 154993672192,
+        "use_percent": "92%",
+        "used_bytes": 142261428224
+      },
+      "disk_workspace": {
+        "available_bytes": 12715466752,
+        "size_bytes": 154993672192,
+        "use_percent": "92%",
+        "used_bytes": 142261428224
+      },
+      "du_bytes": {
+        "chromium_root": 46753529856,
+        "chromium_src": 45652664320,
+        "out": 4096
+      },
+      "epoch": 1798487597,
+      "label": "after_gclient_sync",
+      "loadavg": "7.53 7.15 3.97 1/262 27350",
+      "memory_bytes": {
+        "Buffers": 1510428672,
+        "Cached": 10743267328,
+        "MemAvailable": 15381041152,
+        "MemFree": 1193078784,
+        "MemTotal": 16758362112,
+        "SwapFree": 6442381312,
+        "SwapTotal": 6442446848
+      }
+    },
+    {
+      "at_utc": "2026-12-28T19:54:23Z",
+      "disk_build_mount": {
+        "available_bytes": 58696413184,
+        "size_bytes": 105468821504,
+        "use_percent": "45%",
+        "used_bytes": 46755631104
+      },
+      "disk_root": {
+        "available_bytes": 12231208960,
+        "size_bytes": 154993672192,
+        "use_percent": "93%",
+        "used_bytes": 142745686016
+      },
+      "disk_workspace": {
+        "available_bytes": 12231208960,
+        "size_bytes": 154993672192,
+        "use_percent": "93%",
+        "used_bytes": 142745686016
+      },
+      "du_bytes": {
+        "chromium_root": 46753529856,
+        "chromium_src": 45652664320,
+        "out": 4096
+      },
+      "epoch": 1798487663,
+      "label": "after_install_build_deps",
+      "loadavg": "3.30 5.96 3.79 1/272 33727",
+      "memory_bytes": {
+        "Buffers": 1589579776,
+        "Cached": 10690093056,
+        "MemAvailable": 15261286400,
+        "MemFree": 1002897408,
+        "MemTotal": 16758362112,
+        "SwapFree": 6442389504,
+        "SwapTotal": 6442446848
+      }
+    },
+    {
+      "at_utc": "2026-12-28T19:54:56Z",
+      "disk_build_mount": {
+        "available_bytes": 57479512064,
+        "size_bytes": 105468821504,
+        "use_percent": "46%",
+        "used_bytes": 47972532224
+      },
+      "disk_root": {
+        "available_bytes": 11146715136,
+        "size_bytes": 154993672192,
+        "use_percent": "93%",
+        "used_bytes": 143830179840
+      },
+      "disk_workspace": {
+        "available_bytes": 11146715136,
+        "size_bytes": 154993672192,
+        "use_percent": "93%",
+        "used_bytes": 143830179840
+      },
+      "du_bytes": {
+        "chromium_root": 47970430976,
+        "chromium_src": 46869577728,
+        "out": 4096
+      },
+      "epoch": 1798487696,
+      "label": "after_gclient_runhooks",
+      "loadavg": "3.27 5.69 3.77 1/265 34273",
+      "memory_bytes": {
+        "Buffers": 1551478784,
+        "Cached": 11096440832,
+        "MemAvailable": 15254917120,
+        "MemFree": 600289280,
+        "MemTotal": 16758362112,
+        "SwapFree": 6441889792,
+        "SwapTotal": 6442446848
+      }
+    },
+    {
+      "at_utc": "2026-12-28T19:55:16Z",
+      "disk_build_mount": {
+        "available_bytes": 56819806208,
+        "size_bytes": 105468821504,
+        "use_percent": "47%",
+        "used_bytes": 48632238080
+      },
+      "disk_root": {
+        "available_bytes": 11141464064,
+        "size_bytes": 154993672192,
+        "use_percent": "93%",
+        "used_bytes": 143835430912
+      },
+      "disk_workspace": {
+        "available_bytes": 11141464064,
+        "size_bytes": 154993672192,
+        "use_percent": "93%",
+        "used_bytes": 143835430912
+      },
+      "du_bytes": {
+        "chromium_root": 48630136832,
+        "chromium_src": 47529283584,
+        "out": 659652608
+      },
+      "epoch": 1798487716,
+      "label": "after_gn_gen",
+      "loadavg": "3.32 5.55 3.76 1/266 34324",
+      "memory_bytes": {
+        "Buffers": 1590382592,
+        "Cached": 9241755648,
+        "MemAvailable": 15351910400,
+        "MemFree": 2507890688,
+        "MemTotal": 16758362112,
+        "SwapFree": 6441836544,
+        "SwapTotal": 6442446848
+      }
+    },
+    {
+      "at_utc": "2026-12-28T20:06:03Z",
+      "disk_build_mount": {
+        "available_bytes": 56285995008,
+        "size_bytes": 105468821504,
+        "use_percent": "47%",
+        "used_bytes": 49166049280
+      },
+      "disk_root": {
+        "available_bytes": 11131502592,
+        "size_bytes": 154993672192,
+        "use_percent": "93%",
+        "used_bytes": 143845392384
+      },
+      "disk_workspace": {
+        "available_bytes": 11131502592,
+        "size_bytes": 154993672192,
+        "use_percent": "93%",
+        "used_bytes": 143845392384
+      },
+      "du_bytes": {
+        "chromium_root": 49163948032,
+        "chromium_src": 48059826176,
+        "out": 1198944256
+      },
+      "epoch": 1798488363,
+      "label": "after_compile",
+      "loadavg": "2.40 3.03 3.28 1/257 42856",
+      "memory_bytes": {
+        "Buffers": 1596035072,
+        "Cached": 9462923264,
+        "MemAvailable": 15279702016,
+        "MemFree": 2158440448,
+        "MemTotal": 16758362112,
+        "SwapFree": 6441840640,
+        "SwapTotal": 6442446848
+      }
+    }
+  ],
+  "started_at_utc": "2026-12-28T19:41:29Z",
+  "tool_versions": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gclient": "Usage: gclient.py <command> [options]",
+    "gn": "2660 (265bd2c1415c)",
+    "ninja": "1.12.1",
+    "python3": "Python 3.14.4"
+  },
+  "total_seconds": 1474
+}

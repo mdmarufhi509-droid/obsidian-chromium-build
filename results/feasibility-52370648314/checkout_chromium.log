@@ -1,0 +1,17 @@
+/home/runner/work/obsidian-chromium-build/obsidian-chromium-build/chromium
+From https://chromium.googlesource.com/chromium/src
+ * [new tag]               160.0.8195.60 -> 160.0.8195.60
+solutions = [
+  {
+    "name": "src",
+    "url": "https://chromium.googlesource.com/chromium/src.git@c63758ea9983d2ff472db32bdb71892d3cae06c5",
+    "deps_file": "DEPS",
+    "managed": False,
+    "custom_vars": {
+      "checkout_android_prebuilts_build_tools": True,
+      "checkout_telemetry_dependencies": False,
+      "codesearch": "Debug",
+    },
+  },
+]
+target_os = ["android"]
